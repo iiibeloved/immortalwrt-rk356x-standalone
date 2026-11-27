@@ -1,9 +1,9 @@
 # 固件包清单（基线 · 2026-11-08）
 
-> **当前最新 Release**：[`g68-plus-2026.11.21`](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/releases/tag/g68-plus-2026.11.21)（2026-11-21）
-> 构建：run [#22](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/actions/runs/44797292622)（定时 cron 被跳过后手动 workflow_dispatch）
-> 镜像 sha256：`153c9ce2c91e0160083279f0ee4095ad9b578c5dcd70d0394a7db77f74769dec`
-> 本次包数：**568**；下列清单为基线记录（上一条为 2026-11-14-r20 full/generic 双变体）。
+> **当前最新 Release**：[`g68-plus-2026.11.28`](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/releases/tag/g68-plus-2026.11.28)（2026-11-28）
+> 构建：run [#26](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/actions/runs/46052991725)（定时 cron 被跳过后手动 workflow_dispatch）
+> 镜像 sha256：`6112df892a110e74c47fa6fd0f4f19a33a136096b328d7acfb2292b53f27f2d8`
+> 本次包数：**568**；下列清单为基线记录（上一条为 2026-11-21）。
 
 > 由构建产物 `immortalwrt-rockchip-armv8-nsy_g68-plus.manifest` 直接生成，非手写。
 
