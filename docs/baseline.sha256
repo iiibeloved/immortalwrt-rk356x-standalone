@@ -3,7 +3,7 @@
 # 基线指纹（改动后请执行 scripts/update-baseline.sh 重新生成）
 # 校验: sha256sum -c docs/baseline.sha256
 f0f936847c137155b75be5f94be488529e2e0732794e209c112c970010a80428  defconfig/g68-plus-docker.config
-b208f0e2d33bc3272cab3dfe12a4883f166f0892e5b80ec476c29e2ba441c134  defconfig/g68-plus-istoreos.config
+166df5586f97180de0c9f2128998b2df0050e802bcbdae3c454b95c0f76cfb55  defconfig/g68-plus-istoreos.config
 8baf2a920fc18c7fb53eb58d47e4afb70b1293f761ecc07770376fc44b1a52dd  .github/workflows/build-g68-plus-docker.yml
 f0fa091b5c8a5915180aba636eb5f0d0ec30380b6f9e07de82cdddbdde66e016  .github/workflows/publish-release.yml
 f6d59494a9c88f5fe4e2175f00067eb5b5160a32b903b0a16f726a7b99903e98  scripts/gen_image_generic.sh
