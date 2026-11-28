@@ -69,3 +69,18 @@ define KernelPackage/saradc-rockchip/description
 endef
 
 $(eval $(call KernelPackage,saradc-rockchip))
+
+# G68-PLUS: defconfig 历史上使用 kmod-iio-rockchip-saradc 这个名字；本树实际驱动包名是
+# kmod-saradc-rockchip。提供同名元包，保持 defconfig 语义并确保 manifest 中可见。
+define KernelPackage/iio-rockchip-saradc
+  SUBMENU:=$(IIO_MENU)
+  TITLE:=Rockchip SARADC IIO driver (adc-keys compat name)
+  DEPENDS:=+kmod-saradc-rockchip
+endef
+
+define KernelPackage/iio-rockchip-saradc/description
+  Meta package exposing the Rockchip SARADC driver under the name used by the
+  G68-PLUS reset-key defconfig; pulls in the real kmod-saradc-rockchip driver.
+endef
+
+$(eval $(call KernelPackage,iio-rockchip-saradc))
