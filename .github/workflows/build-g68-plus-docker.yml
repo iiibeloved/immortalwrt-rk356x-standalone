@@ -172,6 +172,25 @@ jobs:
             echo "EXTRA_CONFIG=" >> "$GITHUB_ENV"
           fi
 
+      - name: 电源灯 trigger 内核符号守卫（复位键可视反馈依赖）
+        shell: bash
+        run: |
+          set -euo pipefail
+          # /etc/rc.button/reset 用 led-power 的 timer / default-on trigger 做
+          # 「慢闪=重启 / 快闪=恢复出厂」反馈；符号被上游关掉时脚本会静默
+          # 降级成无可视反馈，因此在这里 fail-fast 阻断发布。
+          G=target/linux/generic/config-6.6
+          T=target/linux/rockchip/armv8/config-6.6
+          for f in "$G" "$T"; do
+            [ -f "$f" ] || { echo "::error::缺内核配置文件 $f"; exit 1; }
+          done
+          for sym in CONFIG_LEDS_TRIGGERS=y CONFIG_LEDS_TRIGGER_TIMER=y CONFIG_LEDS_TRIGGER_DEFAULT_ON=y; do
+            grep -qx "$sym" "$G" || { echo "::error::$G 缺 $sym —— 电源灯不会闪，禁止发布"; exit 1; }
+          done
+          grep -qx 'CONFIG_LEDS_GPIO=y' "$T" \
+            || { echo "::error::$T 缺 CONFIG_LEDS_GPIO=y —— led-power 设备不存在，禁止发布"; exit 1; }
+          echo "电源灯 trigger 内核符号齐全（triggers / timer / default-on / gpio）✅"
+
       - name: 安装编译依赖（容错版）
         run: |
           set -uo pipefail
