@@ -36,6 +36,14 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      # 必须先检出: checkout 在工作目录无 .git 时会无条件清空整个目录,
+      # 放在下载产物之后会删掉 out/ 与 ./*.img.gz、sha256sums,
+      # 导致 glob 退化为字面量 '*.img.gz' 并以 HTTP 422 失败。
+      - name: 检出逻辑脚本
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - name: 下载构建产物 (GitHub 内网)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,21 +63,13 @@ jobs:
           ls -lh ./*.img.gz ./sha256sums
           sha256sum ./*.img.gz
 
-      - name: 检出逻辑脚本
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-          # checkout 默认 clean:true 会 git clean -ffdx 清掉前面下载的
-          # out/ 与 ./*.img.gz、sha256sums, 导致后续 glob 退化为字面量
-          # '*.img.gz' 并以 HTTP 422 失败; 显式关闭清理以保留构建产物
-          clean: false
-
       - name: 上传到 Release (REST API, 复用 release-append-lib)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           . scripts/release-append-lib.sh
+          ls -lh ./*.img.gz ./sha256sums || { echo "::error::固件产物缺失"; exit 1; }
           API="$GITHUB_API_URL/repos/${GITHUB_REPOSITORY}"
           TAG="${{ inputs.tag }}"
           AUTH="Authorization: Bearer $GH_TOKEN"
