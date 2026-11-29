@@ -152,11 +152,24 @@ LuCI → 系统 → 备份/升级 → 上传 .img.gz → 勾选「保留配置�
 | **系统运行时 · 按住约 5 秒** | 按住不松开约 5 秒 | 进入 **failsafe 安全模式**（保留配置，可用于救援） |
 | **系统运行时 · 长按 ≥ 5 秒** | 按住 5 秒以上再松开 | **恢复出厂设置**：执行 `firstboot -y && reboot`，清空配置并自动重启，首次启动需再等 1~3 分钟 |
 
-> **SARADC 驱动前提（重要）**：复位键走的是 SARADC（ADC 按键）链路，必须同时满足两点才会生效——① 内核打包 `kmod-iio-rockchip-saradc` 驱动（否则 `adc-keys` 永远 `deferred probe`、`/dev/input` 为空，按键完全无反应）；② DTS 把该键映射为 `KEY_RESTART`。**早期固件（2026-11-28 之前）缺此驱动，物理复位键在系统运行时无效，无法在线补救**（官方源无此 kmod、内核未开 `/dev/mem`）；已在本版本中补齐。若你当前用的仍是旧固件又需要恢复出厂，请 SSH / TTYD 执行 `firstboot -y && reboot`，或在 LuCI「系统 → 备份/升级 → 执行恢复出厂」操作。
+#### 复位键依赖链与守卫（进阶；只想知道怎么用可跳过）
+
+系统运行时按复位键，与刷机时长按进 MaskROM，是**两套互不依赖的链路**：后者只由 U-Boot 在上电瞬间采样 SARADC，**完全不经过内核**；前者要穿过下面四层，任何一层缺失都表现为「按键毫无反应」。本仓是完整的 ImmortalWrt 源码树，驱动命名与守卫方式都与 hybrid 系姊妹仓不同，请按本表核对。
+
+| 层 | 组件 | 作用 | 由哪道守卫锁定 |
+|---|---|---|---|
+| ① U-Boot（上电瞬间） | fork 上游的 SARADC 按键链路（`SARADC_ROCKCHIP` / `SPL_ADC` / `ROCKCHIP_BOOT_MODE_REG` / `CMD_ROCKUSB`） | 长按上电进 MaskROM，供刷机工具识别 | 构建时预编 u-boot 并归档 `.config`；workflow 用 `grep` 断言 `ROCKCHIP_BOOT_MODE_REG` / `ADC` / `SPL_ADC` / `SARADC_ROCKCHIP` / `CMD_ROCKUSB` 等关键符号存在 |
+| ② 内核 ADC 驱动 | `defconfig/g68-plus-istoreos.config` 显式选中 `kmod-iio-rockchip-saradc` + `kmod-saradc-rockchip`（ImmortalWrt 命名）+ `kmod-iio-core` | 提供 DTS `<&saradc 0>` 的 io-channel；缺它 `adc-keys` 永远 `deferred probe` | `defconfig` 是 `docs/baseline.sha256` 的**受保护文件**（改动会阻断构建，须执行 `scripts/update-baseline.sh` 重新生成指纹）；最终 `packages.manifest` 实证上述包均在（`g68-plus-2026.11.29-r34` 起已验证） |
+| ③ 输入设备与键码 | `adc-keys` + DTS `recovery-key` → `linux,code = <KEY_RESTART>` | 把 ADC 采样转成 `button-hotplug` 能识别的按键事件 | 设备树随 fork 基线冻结，基线指纹覆盖设备层投递；旧版 `KEY_F12` 已修正 |
+| ④ 用户态 | `kmod-button-hotplug` + `/etc/rc.button/reset` | `SEEN < 1` 重启、`SEEN ≥ 5` 执行 `firstboot -y && reboot` | `base-files` 交付，随最终 `packages.manifest` 实证；恢复出厂只清 `/overlay`，不动固件本身 |
+
+> **SARADC 驱动前提（重要）**：② 内核打包 `kmod-iio-rockchip-saradc` / `kmod-saradc-rockchip` 与 ③ DTS 映射 `KEY_RESTART` 必须同时成立。**早期固件（2026-11-28 之前）两项都不满足**——既缺驱动，键码又是 `KEY_F12`（不在 `button-hotplug` 映射表内），系统运行时按复位键完全无反应，**且无法在线补救**（官方 kmods 源没有 vermagic 精确匹配的 ko，内核也未开 `CONFIG_DEVMEM` / `/dev/mem`）；本版本已补齐。若仍在用旧固件又需恢复出厂，请 SSH / TTYD 执行 `firstboot -y && reboot`，或在 LuCI「系统 → 备份/升级 → 执行恢复出厂」操作。
+>
+> **本仓的守卫方式（与 hybrid 系不同，请勿混用）**：本仓是完整源码树，没有 `scripts/verify-critical.sh` / `scripts/selftest.sh` 那套 config/manifest 双阶段断言；它靠「**冻结基线 + `docs/baseline.sha256` 指纹强校验 + defconfig 显式选包 + 最终 `packages.manifest` 实证**」守住复位键与网络能力。任何受保护文件（defconfig、workflow、scripts、files）被改动都会让 CI 在进入编译前 fail-fast，提示重新生成指纹——因此跟随上游带来的是重新构建与复验，不是守卫退化。核对某个 Release 是否带齐驱动，最直接的办法是看该 Release 的 `packages.manifest` 里有没有 `kmod-iio-rockchip-saradc` / `kmod-saradc-rockchip`。
 
 > **说明**
 > - 恢复出厂只清除用户配置（`/overlay`），**不会抹掉固件本身，也不会退回旧版本**；完成后需重新走初始化设置。
-> - 旧版固件因 DTS 把该键映射为 `KEY_F12`，系统运行时按复位键**没有任何反应**；新版本已修复，并在 `scripts/selftest.sh` 加了正向 + 反向守卫（必须为 `KEY_RESTART`、禁止 `KEY_F12` 残留），防止上游更新把它改回去。
+> - 旧版固件因 DTS 把该键映射为 `KEY_F12`，系统运行时按复位键**没有任何反应**；新版本已修复，并在 `scripts/selftest.sh` 加了正向 + 反向守卫（必须为 `KEY_RESTART`、禁止 `KEY_F12` 残留），防止上游更新把它改回去；本仓另由 `docs/baseline.sha256` 基线指纹强校验锁定 defconfig 与设备层，并在最终 `packages.manifest` 实证 SARADC 驱动已进镜像。
 > - **MaskROM 与恢复出厂互不冲突**：前者是上电瞬间 U-Boot 的行为，后者是 Linux 系统运行时的行为；因此刷机流程（第五节）保持不变。
 > - 判断依据见 `/etc/rc.button/reset`：`SEEN < 1` 重启、`SEEN ≥ 5` 执行 `firstboot -y && reboot`。
 
@@ -265,14 +278,15 @@ LuCI → 系统 → 备份/升级 → 上传 .img.gz → 勾选「保留配置�
 - **自动构建**：GitHub Actions 每周六 **02:00 CST**定时构建，也可在 Actions 手动触发（可改 defconfig / 附加配置 / rootfs 大小）。
 - **两个变体**：full 构建成功后自动追加触发 generic 追编，两者发布在**同一个 Release**。
 - **产物**：`*.img.gz` + `sha256sums` + `uboot.config`，免登录直链发布到 Release。
-- **配置可复现**：冻结基线 + CI 指纹校验（改动会被拦下），上游 feeds / 插件更新在下一次定时构建中自动带入。
+- **配置可复现**：冻结基线 + CI 指纹校验（改动会被拦下），上游 feeds / 插件更新在下一次定时构建中自动带入。`docs/baseline.sha256` 覆盖两个 `defconfig`、两个 workflow、`scripts/gen_image_generic.sh` / `release-append-lib.sh` 与 `files/` 下的设备层脚本；任何受保护文件被改动，`build-g68-plus-docker.yml` 会在进入编译前 `sha256sum -c` 失败并阻断，须执行 `scripts/update-baseline.sh` 重新生成指纹后再提交。**改 README / docs 文档不会触发这条校验，也不会触发构建**（`push.paths` 只含两个 defconfig）。
 
 ### 10.2 关键机制
 
-- **长按 Reset → MaskROM**：沿用上游设备的按键链路，断电按住 Reset 上电可被 RKDevTool 识别（也支持短接测试点兜底），u-boot 预编并归档 `.config`。
+- **长按 Reset → MaskROM**：沿用上游设备的按键链路，断电按住 Reset 上电可被 RKDevTool 识别（也支持短接测试点兜底），u-boot 预编并归档 `.config`；workflow 另用 `grep` 断言 `.config` 中 `ROCKCHIP_BOOT_MODE_REG` / `ADC` / `SPL_ADC` / `SARADC_ROCKCHIP` / `CMD_ROCKUSB` 等关键符号存在，防止上游改动悄悄摘掉按键链路。
 - **零自动磁盘操作**：不因磁盘操作自动分区 / 格式化 / 重启；只自动挂载已有文件系统，把数据安全交给你。
 - **full / generic 裁剪**：构建时按 variant 裁剪内置脚本 / 配置——full 带初始化脚本（首启自动配置并重启一次），generic 为纯应用手动配置。
 - **分区表校验**：构建过程校验镜像分区布局，避免写出不可用的整盘镜像。
+- **复位键驱动链与守卫**：`defconfig/g68-plus-istoreos.config` 显式选中 `kmod-iio-rockchip-saradc` + `kmod-saradc-rockchip`（ImmortalWrt 命名）+ `kmod-iio-core`，配合 DTS `recovery-key` → `KEY_RESTART` 与 `/etc/rc.button/reset`，系统运行时长按 ≥ 5 秒恢复出厂。本仓是完整 ImmortalWrt 源码树，**没有** hybrid 系 `verify-critical.sh` / `selftest.sh` 的 config/manifest 双阶段断言，改为「冻结基线 + `docs/baseline.sha256` 指纹强校验 + defconfig 显式选包 + 最终 `packages.manifest` 实证」四重锁定：`g68-plus-2026.11.29-r34` 起的 Release manifest 已实证含 `kmod-iio-rockchip-saradc` 与 `kmod-saradc-rockchip`。早期固件缺驱动且键码为 `KEY_F12`，系统运行时复位键无反应、无法在线补救。
 
 ### 10.3 构建流水线
 
@@ -316,6 +330,7 @@ build（单一主作业，顺序执行）
 defconfig/                g68-plus-docker.config（基础）+ g68-plus-istoreos.config（附加）
 files/etc/                品牌、i18n、ttyd、g68 内置脚本与 init.d
 docs/                     build-guide / first-boot-checklist / packages / invariants / builtin-list
+                          baseline.sha256（冻结基线指纹，改动受保护文件须重新生成）
 docs/scripts/             bootstrap-remote.sh / setup-router.sh / docker-apps.sh
 .github/workflows/        build-g68-plus-docker.yml（构建）/ publish-release.yml（发布）
 config/                   OpenWrt 构建配置框架
@@ -327,7 +342,8 @@ config/                   OpenWrt 构建配置框架
 2. 不做自动分区 / 格式化，不因磁盘操作自动重启；
 3. 默认 LAN `192.168.100.1`、root 空密码（首启提示改密）；
 4. 配置基线 + 指纹校验，构建可复现；
-5. full / generic 同 Release 发布，差异在 `docs/builtin-list.md` 记录。
+5. full / generic 同 Release 发布，差异在 `docs/builtin-list.md` 记录；
+6. **复位键与网络能力不回退**：`defconfig/g68-plus-istoreos.config` 必选 `kmod-iio-rockchip-saradc` / `kmod-saradc-rockchip` / `kmod-iio-core`，DTS 复位键必须为 `KEY_RESTART`（禁 `KEY_F12`），最终 `packages.manifest` 必须实证含 SARADC 驱动；任何受保护文件改动先过 `docs/baseline.sha256` 指纹校验，禁止以「跳过校验」方式放行。跟随上游 feeds 带来的是重建与复验，不是守卫退化。
 
 ---
 
