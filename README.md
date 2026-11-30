@@ -1,9 +1,9 @@
-# ImmortalWrt · 农商云 G68-PLUS（RK3568）定制固件
+# ImmortalWrt · 农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256） 定制固件
 
 [![构建状态](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/actions/workflows/build-g68-plus-docker.yml/badge.svg)](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/actions/workflows/build-g68-plus-docker.yml)
 [![最新 Release](https://img.shields.io/github/v/release/iiibeloved/immortalwrt-rk356x-standalone)](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/releases/latest)
 
-> 一句话简介：给 **农商云 NSY G68-PLUS（RK3568）** 用的 ImmortalWrt 24.10 定制固件，iStoreOS 风格（商店 + 向导）、Docker / DDNS / 文件共享 / 分区工具齐全，并且**不做任何自动分区或格式化**，把有断电风险的磁盘操作完全交给你自己决定。
+> 一句话简介：给 **农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256）** 用的 ImmortalWrt 24.10 定制固件，iStoreOS 风格（商店 + 向导）、Docker / DDNS / 文件共享 / 分区工具齐全，并且**不做任何自动分区或格式化**，把有断电风险的磁盘操作完全交给你自己决定。
 
 如果你是第一次接触本固件，建议只看下面四节即可完成刷机：**[固件特点](#二固件特点) → [刷机前注意事项](#四刷机前注意事项) → [刷机方法](#五刷机方法) → [刷机后注意事项](#六刷机后注意事项)**。其余章节是进阶说明。
 
@@ -30,7 +30,7 @@
 
 ## 一、这是什么
 
-本固件面向 **RK3568 架构的 G68-PLUS 软路由 / NAS 小板**，在 ImmortalWrt 24.10 上叠加 iStoreOS 风格的应用生态，并坚持一个原则：**固件只负责系统本身，磁盘的数据分区由你手动规划**。
+本固件面向 **农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256）** 软路由 / NAS 小板，在 ImmortalWrt 24.10 上叠加 iStoreOS 风格的应用生态，并坚持一个原则：**固件只负责系统本身，磁盘的数据分区由你手动规划**。
 
 | 组成 | 来源 | 带来的好处 |
 | --- | --- | --- |
@@ -109,7 +109,7 @@
 1. **准备工具**：双公头 USB 数据线、`RKDevTool_Release_v3.18`、驱动 `Rockchip_DriverAssitant_v5.12`，以及**解压成 `.img` 的固件**（刷机工具不认 `.img.gz`）。
 2. **核对文件**：下载后用 `sha256sum -c sha256sums` 校验镜像，不一致请重新下载。
 3. **备份配置**：旧系统还能进入时，先在 LuCI「系统 → 备份/升级」导出配置备份。
-4. **确认机型**：本固件适用于带 USB 口、可 MaskROM 刷写的 **农商云 G68_PLUS / 彼度云 G18_PRO / G18_PLUS**；**G16_PLUS 无 USB 口，不适用**。
+4. **确认机型**：本固件适用于带 USB 口、可 MaskROM 刷写的 **农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256）**；**G16_PLUS 无 USB 口，不适用**。
 5. **理清地址/密码差异**：厂商默认 `192.168.1.1` / `root` / `password`；**本固件是 `192.168.100.1` / `root` / 空密码**。
 6. **保证供电**：刷写与首次启动期间**不要断电**，eMMC 写入中断最难恢复。
 7. **SPI flash**：板上若有 SPI flash，建议先清 SPI 再刷 eMMC（见刷机方法）。
@@ -128,7 +128,7 @@ LuCI → 系统 → 备份/升级 → 上传 .img.gz → 勾选「保留配置�
 
 ### 5.2 首次刷写 / 进不去系统 → USB 刷机（MaskROM）
 
-> 依据厂商《农商云&彼度云刷固件教程》：**必须用 USB 接口刷**，适用于带 USB 口的农商云 G68_PLUS、彼度云 G18_PRO / G18_PLUS（G16_PLUS 无 USB 口不适用）。
+> 依据厂商《农商云&彼度云刷固件教程》：**必须用 USB 接口刷**，适用于带 USB 口的农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256）（G16_PLUS 无 USB 口不适用）。
 
 1. 电脑安装驱动 `Rockchip_DriverAssitant_v5.12`，打开 `RKDevTool_Release_v3.18`。
 2. **进 MaskROM（两种任选）**：
