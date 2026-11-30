@@ -256,7 +256,7 @@ LuCI → 系统 → 备份/升级 → 上传 .img.gz → 勾选「保留配置�
 
 ## 十、本地编译
 
-> 需要自行编译或复现构建时按本节顺序执行；日常刷机无需编译。
+> 需要自行编译或复现构建时按本节顺序执行；日常刷机无需编译。本仓库即完整源码树，**先克隆本仓库**，再在本仓库目录内直接编译。
 
 ```sh
 git clone https://github.com/iiibeloved/immortalwrt-rk356x-standalone.git
@@ -267,7 +267,7 @@ cat defconfig/g68-plus-istoreos.config >> .config
 make defconfig && make -j"$(nproc)"
 ```
 
-产物：`bin/targets/rockchip/armv8/*nsy_g68-plus*sysupgrade.img.gz`
+产物（相对本仓库根目录）：`bin/targets/rockchip/armv8/*nsy_g68-plus*sysupgrade.img.gz`
 
 > 省事做法：直接在 Actions 页面「Run workflow」手动触发，可在线调整 defconfig / rootfs 大小并自动发布到 Release。
 
