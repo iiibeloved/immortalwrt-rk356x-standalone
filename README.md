@@ -1,4 +1,4 @@
-# ImmortalWrt · 农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256） 定制固件
+# ImmortalWrt · 农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256）定制固件
 
 [![构建状态](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/actions/workflows/build-g68-plus-docker.yml/badge.svg)](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/actions/workflows/build-g68-plus-docker.yml)
 [![最新 Release](https://img.shields.io/github/v/release/iiibeloved/immortalwrt-rk356x-standalone)](https://github.com/iiibeloved/immortalwrt-rk356x-standalone/releases/latest)
@@ -30,7 +30,7 @@
 
 ## 一、这是什么
 
-本固件面向 **农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256）** 软路由 / NAS 小板，在 ImmortalWrt 24.10 上叠加 iStoreOS 风格的应用生态，并坚持一个原则：**固件只负责系统本身，磁盘的数据分区由你手动规划**。
+本固件面向 **农商云NSY G68-PLUS和彼度云G18 Pro（RK3568,8+256） 软路由 / NAS 小板**，在 ImmortalWrt 24.10 上叠加 iStoreOS 风格的应用生态，并坚持一个原则：**固件只负责系统本身，磁盘的数据分区由你手动规划**。
 
 | 组成 | 来源 | 带来的好处 |
 | --- | --- | --- |
