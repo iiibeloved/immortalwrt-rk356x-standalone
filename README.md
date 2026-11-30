@@ -256,20 +256,83 @@ LuCI → 系统 → 备份/升级 → 上传 .img.gz → 勾选「保留配置�
 
 ## 十、本地编译
 
-> 需要自行编译或复现构建时按本节顺序执行；日常刷机无需编译。本仓库即完整源码树，**先克隆本仓库**，再在本仓库目录内直接编译。
+> 想自己编译或复现 Release 时按本节执行；日常刷机无需编译。本仓库是**完整源码树**，以下步骤在 **Ubuntu 22.04** 上验证，磁盘建议留 **80 GB 以上**。顺序与自动构建一致，不要调换。
+
+**① 安装编译依赖**（干净系统必做）：
+
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib g++-multilib gettext git libelf-dev libncurses-dev libssl-dev python3 rsync swig unzip zlib1g-dev file wget curl ca-certificates ccache time python3-pyelftools python3-setuptools python3-dev libgnutls28-dev device-tree-compiler bc bzip2 patch perl cpio xsltproc
+```
+
+**② 克隆本仓库**并初始化官方 feeds：
 
 ```sh
 git clone https://github.com/iiibeloved/immortalwrt-rk356x-standalone.git
 cd immortalwrt-rk356x-standalone
-cp defconfig/g68-plus-docker.config .config
-# 如需 iStoreOS 风格附加配置，合并 defconfig/g68-plus-istoreos.config
-cat defconfig/g68-plus-istoreos.config >> .config
-make defconfig && make -j"$(nproc)"
+cp feeds.conf.default feeds.conf
+./scripts/feeds update -a
+./scripts/feeds install -a
 ```
 
-产物（相对本仓库根目录）：`bin/targets/rockchip/armv8/*nsy_g68-plus*sysupgrade.img.gz`
+**③ 引入第三方 small feed**（只按名安装需要的包，忌 `feeds install -a`，否则与官方同名包冲突）：
 
-> 省事做法：直接在 Actions 页面「Run workflow」手动触发，可在线调整 defconfig / rootfs 大小并自动发布到 Release。
+```sh
+echo 'src-git small https://github.com/kenzok8/small-package.git;main' >> feeds.conf
+./scripts/feeds update small
+for p in quickstart luci-app-quickstart luci-app-store luci-lib-taskd luci-lib-xterm taskd \
+         unishare luci-app-unishare webdav2 luci-app-lucky lucky \
+         luci-app-wolplus luci-app-rtbwmon \
+         luci-app-homeassistant luci-app-eqosplus luci-app-timecontrol \
+         luci-app-control-webrestriction luci-app-control-weburl; do
+  ./scripts/feeds install "$p" >/dev/null 2>&1 || echo "跳过 $p"
+done
+```
+
+**④ 引入 3 个社区单包**（商店文件传输 / 分区工具 / 服务菜单排序）：
+
+```sh
+git clone --depth 1 https://github.com/DustReliant/luci-app-filetransfer.git package/luci-app-filetransfer
+rm -rf package/luci-app-filetransfer/.git
+git clone --depth 1 https://github.com/sirpdboy/luci-app-partexp /tmp/partexp-src
+cp -a /tmp/partexp-src/luci-app-partexp package/luci-app-partexp 2>/dev/null || cp -a /tmp/partexp-src package/luci-app-partexp
+rm -rf package/luci-app-partexp/.git
+git clone --depth 1 https://github.com/iiibeloved/luci-app-menusort /tmp/menusort-src
+mkdir -p package/luci-app-menusort && cp -a /tmp/menusort-src/. package/luci-app-menusort/
+rm -rf package/luci-app-menusort/.git package/luci-app-menusort/.github
+```
+
+**⑤ 写入配置**（full 变体示例；`g68-plus-docker.config` 是基础，`g68-plus-istoreos.config` 是附加项）：
+
+```sh
+cp defconfig/g68-plus-docker.config .config
+cat defconfig/g68-plus-istoreos.config >> .config
+# rootfs 只读分区固定 200 MiB；rootfs_data（docker/数据）默认 4096 MiB，无需在此设置
+sed -i -E '/^CONFIG_TARGET_ROOTFS_PARTSIZE=/d' .config
+echo 'CONFIG_TARGET_ROOTFS_PARTSIZE=200' >> .config
+make defconfig
+# 附加配置里 "is not set" 的强制关闭项单独再压一次，防止 defconfig 归一化时被依赖拉回
+for p in $(grep -oE '^# CONFIG_PACKAGE_[A-Za-z0-9_.+-]+ is not set$' defconfig/g68-plus-istoreos.config \
+           | sed -e 's/^# CONFIG_PACKAGE_//' -e 's/ is not set$//'); do
+  sed -i -E "s|^CONFIG_PACKAGE_${p}=.*|# CONFIG_PACKAGE_${p} is not set|" .config
+done
+make defconfig
+make prereq                          # 提前暴露宿主机依赖问题
+```
+
+> generic 变体：跳过第 ④ 步，并在第 ⑤ 步 `make defconfig` 前执行 `rm -rf files/etc/init.d files/etc/uci-defaults files/etc/config files/usr/bin files/usr/libexec`（只保留软件源配置）。
+
+**⑥ 编译**（并行失败时自动给出单线程重试命令）：
+
+```sh
+make download -j"$(nproc)"           # 先下载源码包，网络不稳可加跑 make download -j1 V=s -k
+make -j"$(nproc)" tools/install toolchain/install
+make -j"$(nproc)" || make -j1 V=s
+```
+
+产物（相对本仓库根目录）：`bin/targets/rockchip/armv8/*nsy_g68-plus*squashfs-sysupgrade.img.gz`
+
+> 更省事：直接在 Actions 页面「Run workflow」手动触发，可在线调整 defconfig / rootfs 尺寸并自动发布到 Release。任一步报错都不要刷机，失败排查见 `docs/build-guide.md` 与[进阶文档](#十一进阶与可追溯文档)。
 
 ---
 
