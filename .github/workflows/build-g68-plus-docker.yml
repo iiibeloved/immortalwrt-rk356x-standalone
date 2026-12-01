@@ -95,6 +95,9 @@ env:
   FEED_SMALL: "src-git small https://github.com/kenzok8/small-package.git;main"
   # 单包仓库 (以本地 package/ 方式引入, 不作为 feed 全量索引)
   PKG_MENUSORT_URL: https://github.com/iiibeloved/luci-app-menusort
+  PKG_ADGUARDHOME_URL: https://github.com/iiibeloved/luci-app-adguardhome
+  # adguardhome 最低版本守卫：允许更新版本；低于此版本视为回退并终止构建
+  ADGUARDHOME_MIN_VERSION: "1.0.0"
   # menusort 最低版本守卫：允许更新版本；低于此版本视为回退并终止构建
   MENUSORT_MIN_VERSION: "1.0.8"
   PKG_PARTEXP_URL: https://github.com/sirpdboy/luci-app-partexp
@@ -339,6 +342,41 @@ jobs:
           echo "MENUSORT_VERSION=${VER}-r${REL}" >> files/etc/g68-build
           echo "version=${VER}-r${REL}" >> "$GITHUB_OUTPUT"
           echo "== luci-app-menusort 版本守卫通过: ${VER}-r${REL}（最低 $MENUSORT_MIN_VERSION）"
+
+
+      - name: 引入 luci-app-adguardhome (独立仓库单包) + 版本号守卫
+        id: adguardhome
+        run: |
+          set -u
+          rm -rf /tmp/adguardhome-src
+          if ! git clone --depth 1 "$PKG_ADGUARDHOME_URL" /tmp/adguardhome-src; then
+            echo "::error::luci-app-adguardhome 拉取失败——AdGuard Home 服务菜单不可缺失"
+            rm -rf package/luci-app-adguardhome /tmp/adguardhome-src
+            exit 1
+          fi
+          MK=/tmp/adguardhome-src/Makefile
+          VER=$(sed -n 's/^PKG_VERSION:=//p' "$MK" | head -n1 | tr -d '[:space:]')
+          REL=$(sed -n 's/^PKG_RELEASE:=//p' "$MK" | head -n1 | tr -d '[:space:]')
+          if [ -z "$VER" ] || ! printf '%s' "$VER" | grep -Eq '^[0-9]+(\.[0-9]+){1,3}$'; then
+            echo "::error::luci-app-adguardhome Makefile 缺少合法 PKG_VERSION（读到: '$VER'）"
+            exit 1
+          fi
+          if [ -z "$REL" ] || ! printf '%s' "$REL" | grep -Eq '^[0-9]+$'; then
+            echo "::error::luci-app-adguardhome Makefile 缺少合法 PKG_RELEASE（读到: '$REL'）"
+            exit 1
+          fi
+          LOWEST=$(printf '%s\n%s\n' "$ADGUARDHOME_MIN_VERSION" "$VER" | sort -V | head -n1)
+          if [ "$LOWEST" != "$ADGUARDHOME_MIN_VERSION" ]; then
+            echo "::error::luci-app-adguardhome 版本回退: $VER < 最低要求 $ADGUARDHOME_MIN_VERSION"
+            exit 1
+          fi
+          mkdir -p package
+          rm -rf package/luci-app-adguardhome
+          cp -a /tmp/adguardhome-src/. package/luci-app-adguardhome/
+          rm -rf package/luci-app-adguardhome/.git package/luci-app-adguardhome/.github
+          echo "ADGUARDHOME_VERSION=${VER}-r${REL}" >> files/etc/g68-build
+          echo "version=${VER}-r${REL}" >> "$GITHUB_OUTPUT"
+          echo "== luci-app-adguardhome 版本守卫通过: ${VER}-r${REL}（最低 $ADGUARDHOME_MIN_VERSION）"
 
       - name: 按 variant 裁剪内置脚本/配置
         run: |
