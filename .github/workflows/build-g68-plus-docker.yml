@@ -30,6 +30,16 @@ permissions:
   actions: read        # 读取本次 run 的失败步骤
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'defconfig/**'
+      - 'docs/baseline.sha256'
+      - '.github/workflows/build-g68-plus-docker.yml'
+      - 'scripts/update-baseline.sh'
+  schedule:
+    # 每周六 UTC 18:00 = 上海周日 02:00 定时重编, 跟踪 feeds 与插件更新
+    - cron: '0 18 * * 6'
   workflow_dispatch:
     inputs:
       defconfig:
