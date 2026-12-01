@@ -340,7 +340,9 @@ jobs:
           cp -a /tmp/menusort-src/. package/luci-app-menusort/
           rm -rf package/luci-app-menusort/.git package/luci-app-menusort/.github
           echo "MENUSORT_VERSION=${VER}-r${REL}" >> files/etc/g68-build
+          echo "MENUSORT_COMMIT=$(git -C /tmp/menusort-src rev-parse HEAD)" >> files/etc/g68-build
           echo "version=${VER}-r${REL}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git -C /tmp/menusort-src rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
           echo "== luci-app-menusort 版本守卫通过: ${VER}-r${REL}（最低 $MENUSORT_MIN_VERSION）"
 
 
@@ -375,7 +377,9 @@ jobs:
           cp -a /tmp/adguardhome-src/. package/luci-app-adguardhome/
           rm -rf package/luci-app-adguardhome/.git package/luci-app-adguardhome/.github
           echo "ADGUARDHOME_VERSION=${VER}-r${REL}" >> files/etc/g68-build
+          echo "ADGUARDHOME_COMMIT=$(git -C /tmp/adguardhome-src rev-parse HEAD)" >> files/etc/g68-build
           echo "version=${VER}-r${REL}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git -C /tmp/adguardhome-src rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
           echo "== luci-app-adguardhome 版本守卫通过: ${VER}-r${REL}（最低 $ADGUARDHOME_MIN_VERSION）"
 
       - name: 按 variant 裁剪内置脚本/配置
@@ -811,6 +815,15 @@ jobs:
               echo "> 分区、挂载、docker 数据目录、LAN 地址等全部需要你**手动配置**（见 docs/first-boot-checklist.md）。"
               echo ""
             fi
+            echo "### 内置独立仓库应用（本次构建实际版本）"
+            echo ""
+            echo "| 应用 | 本次版本 | 源码 commit |"
+            echo "| --- | --- | --- |"
+            echo "| \`luci-app-menusort\` | \`${{ steps.menusort.outputs.version }}\` | \`${{ steps.menusort.outputs.commit }}\` |"
+            echo "| \`luci-app-adguardhome\` | \`${{ steps.adguardhome.outputs.version }}\` | \`${{ steps.adguardhome.outputs.commit }}\` |"
+            echo ""
+            echo "> 构建时实时拉取各自 \`main\` 最新版，版本不写死在 README；实际版本见本表与固件 \`/etc/g68-build\`。构建提交 \`${GITHUB_SHA:0:8}\`，并有最低版本守卫（menusort 1.0.8 / adguardhome 1.0.0）。"
+            echo ""
             echo "### 集成内容"
             echo ""
             echo "- iStoreOS 风格: luci-app-quickstart + quickstart, luci-app-store + taskd/luci-lib-taskd/luci-lib-xterm"
