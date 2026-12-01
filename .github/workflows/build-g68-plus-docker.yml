@@ -305,7 +305,7 @@ jobs:
           } > files/etc/g68-build
           cat files/etc/g68-build
 
-      - name: 引入 luci-app-menusort (独立仓库单包) + 版本号守卫
+      - name: 引入 luci-app-menusort (独立仓库单包)
         id: menusort
         run: |
           set -u
@@ -337,7 +337,7 @@ jobs:
           echo "✅ luci-app-menusort ${VER}-r${REL} @$(git -C /tmp/menusort-src rev-parse --short=12 HEAD)"
 
 
-      - name: 引入 luci-app-adguardhome (独立仓库单包) + 版本号守卫
+      - name: 引入 luci-app-adguardhome (独立仓库单包)
         id: adguardhome
         run: |
           set -u
@@ -808,7 +808,7 @@ jobs:
             echo "| \`luci-app-menusort\` | \`${{ steps.menusort.outputs.version }}\` | \`${{ steps.menusort.outputs.commit }}\` |"
             echo "| \`luci-app-adguardhome\` | \`${{ steps.adguardhome.outputs.version }}\` | \`${{ steps.adguardhome.outputs.commit }}\` |"
             echo ""
-            echo "> 构建时实时拉取各自 \`main\` 最新版，版本不写死在 README；实际版本见本表与固件 \`/etc/g68-build\`。构建提交 \`${GITHUB_SHA:0:8}\`，并有最低版本守卫（menusort 1.0.8 / adguardhome 1.0.0）。"
+            echo "> 构建时实时拉取各自 \`main\` 最新版，版本不写死在 README；实际版本见本表与固件 \`/etc/g68-build\`。构建提交 \`${GITHUB_SHA:0:8}\`。"
             echo ""
             echo "### 集成内容"
             echo ""
