@@ -2,9 +2,9 @@
 # 校验: sha256sum -c docs/baseline.sha256
 # 基线指纹（改动后请执行 scripts/update-baseline.sh 重新生成）
 # 校验: sha256sum -c docs/baseline.sha256
-f0f936847c137155b75be5f94be488529e2e0732794e209c112c970010a80428  defconfig/g68-plus-docker.config
+22077a5fd4b1c081c2c4aef30d1ff6495476a56dea1883ff8f183e2dbc947999 defconfig/g68-plus-docker.config
 c822aa29a6edd8dbdb7c7d67bf35c2b01acdc1110b5b532182cbedb145ccf3e2  defconfig/g68-plus-istoreos.config
-7e4cfaf9c2b53722300226203f8d5852d53e1f302c1395efbc4d4191a5430a7e  .github/workflows/build-g68-plus-docker.yml
+6793eada04ccae2fb2f3616bced3cf635b77cf3cb5ef0f5ed67ac688b98c625e .github/workflows/build-g68-plus-docker.yml
 870bf1d28eb13999f4d6f3b6a3bdc984f445aeac34925f3a1e7cd56f30dc8e5d  .github/workflows/publish-release.yml
 f6d59494a9c88f5fe4e2175f00067eb5b5160a32b903b0a16f726a7b99903e98  scripts/gen_image_generic.sh
 c4b17ba2850b0df9d1ec49030c8cb1f518ec3246e31ece6a6bae969b8491ec95  scripts/release-append-lib.sh
