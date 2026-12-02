@@ -132,6 +132,10 @@ jobs:
           fetch-depth: 1
           submodules: false
 
+      - name: 强制 LF 行尾守卫
+        run: |
+          sh scripts/check-lf.sh
+
       - name: 修正内置脚本的可执行位
         run: |
           if [ -d files ]; then

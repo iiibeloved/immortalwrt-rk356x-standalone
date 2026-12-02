@@ -1,11 +1,14 @@
 # 基线指纹（改动后请执行 scripts/update-baseline.sh 重新生成）
 # 校验: sha256sum -c docs/baseline.sha256
+1bf004a3a7d1bbd2cab0c4a98df2d981265b97f16b8425bbb153d07eeee5bcf4  .gitattributes
 22077a5fd4b1c081c2c4aef30d1ff6495476a56dea1883ff8f183e2dbc947999  defconfig/g68-plus-docker.config
 c822aa29a6edd8dbdb7c7d67bf35c2b01acdc1110b5b532182cbedb145ccf3e2  defconfig/g68-plus-istoreos.config
-3c77fd6b0096c738b4e577da335135328c23488fb96804866d82d66096e88a87  .github/workflows/build-g68-plus-docker.yml
+a07567eaf9087657dbbca3393a48412e53e41623daa5726b33dd4c16b6c22a7c  .github/workflows/build-g68-plus-docker.yml
 870bf1d28eb13999f4d6f3b6a3bdc984f445aeac34925f3a1e7cd56f30dc8e5d  .github/workflows/publish-release.yml
 f6d59494a9c88f5fe4e2175f00067eb5b5160a32b903b0a16f726a7b99903e98  scripts/gen_image_generic.sh
 c4b17ba2850b0df9d1ec49030c8cb1f518ec3246e31ece6a6bae969b8491ec95  scripts/release-append-lib.sh
+a8d36a628c5c342415c4ab92098387ed3d278cd97914a9c7b2f21512f8a0b568  scripts/check-lf.sh
+da392a46483f73cd358b8e98dbce588755bd99db0ca775b7a007af4cdae39560  scripts/update-baseline.sh
 43666e86f2bdbfaf953a3b09bfdbf9960e6e1fff4fcd7cb687d0d257e17433e2  files/etc/config/ttyd
 567f715039be119755601283d3a039d0d133ff8ce4f9d584e5f29dce2e035db3  files/etc/g68/quickstart-index.js
 411fad529258faaaa23b282fe9cc7859311a7d1c6ca5ce32644efba3edbc8092  files/etc/init.d/dockerd
@@ -60,7 +63,7 @@ b07c46b7242d4e27ab4a8e7533c5081f73f0ec16bd8a5f4552f85e27571ab054  files/usr/shar
 578fbf4691326cbfc9eb2ccadc834acb6316daf29030c64cf497510e171e91d9  files/usr/share/g68/i18n-overlay/usr/lib/lua/luci/view/wolplus/index.htm
 cc94af47bf2a7bfc12f2693f9ce06e5e79f23e93484998fc279dfd23f3db0932  files/usr/share/g68/i18n-overlay/usr/share/luci/menu.d/luci-app-timecontrol.json
 802ca983667d4d0db9200e3a5d3f9198e0253821c51ab33db46ec7968982d104  files/usr/share/g68/i18n-overlay/www/luci-static/resources/view/emmc-health.js
-834a96bb86b149b14608a0f0e3fafc5c7a4e640362993958088fda227a898edd  files/usr/share/g68/i18n-overlay/www/luci-static/resources/view/lan-scanner.js
+d1b00f60baf551fa1ae271c7c134b2525339d099fc438faeacdb757005c0d015  files/usr/share/g68/i18n-overlay/www/luci-static/resources/view/lan-scanner.js
 347122e6cd9f551064ce005e21762c64da7df1f35bdca0ccf0b0caf07f53371d  files/usr/share/g68/i18n-overlay/www/luci-static/resources/view/timecontrol/basic.js
 6df055ba25651b575428199e8aa9d8135b35ed90929b60a6903834093d9633d4  files/usr/share/g68/i18n-overlay/www/luci-static/resources/view/timecontrol/log.js
 3aade120680e5a2343174fc078b2131b63b1771c684bafee1de624546630f048  files/usr/share/luci/menu.d/luci-app-ksgc.json
