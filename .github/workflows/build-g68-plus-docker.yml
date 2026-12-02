@@ -96,6 +96,10 @@ env:
   # 单包仓库 (以本地 package/ 方式引入, 不作为 feed 全量索引)
   PKG_MENUSORT_URL: https://github.com/iiibeloved/luci-app-menusort
   PKG_ADGUARDHOME_URL: https://github.com/iiibeloved/luci-app-adguardhome
+  # adguardhome 最低版本守卫：允许更新版本；低于此版本视为回退并终止构建
+  ADGUARDHOME_MIN_VERSION: "1.0.0"
+  # menusort 最低版本守卫：允许更新版本；低于此版本视为回退并终止构建
+  MENUSORT_MIN_VERSION: "1.0.8"
   PKG_PARTEXP_URL: https://github.com/sirpdboy/luci-app-partexp
   PKG_FILETRANSFER_URL: https://github.com/DustReliant/luci-app-filetransfer.git
 
@@ -326,6 +330,11 @@ jobs:
             echo "::error::luci-app-menusort Makefile 缺少合法 PKG_RELEASE（读到: '$REL'）"
             exit 1
           fi
+          LOWEST=$(printf '%s\n%s\n' "$MENUSORT_MIN_VERSION" "$VER" | sort -V | head -n1)
+          if [ "$LOWEST" != "$MENUSORT_MIN_VERSION" ]; then
+            echo "::error::luci-app-menusort 版本回退: $VER < 最低要求 $MENUSORT_MIN_VERSION"
+            exit 1
+          fi
           mkdir -p package
           rm -rf package/luci-app-menusort
           cp -a /tmp/menusort-src/. package/luci-app-menusort/
@@ -334,7 +343,7 @@ jobs:
           echo "MENUSORT_COMMIT=$(git -C /tmp/menusort-src rev-parse HEAD)" >> files/etc/g68-build
           echo "version=${VER}-r${REL}" >> "$GITHUB_OUTPUT"
           echo "commit=$(git -C /tmp/menusort-src rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
-          echo "✅ luci-app-menusort ${VER}-r${REL} @$(git -C /tmp/menusort-src rev-parse --short=12 HEAD)"
+          echo "== luci-app-menusort 版本守卫通过: ${VER}-r${REL}（最低 $MENUSORT_MIN_VERSION）"
 
 
       - name: 引入 luci-app-adguardhome (独立仓库单包) + 版本号守卫
@@ -358,6 +367,11 @@ jobs:
             echo "::error::luci-app-adguardhome Makefile 缺少合法 PKG_RELEASE（读到: '$REL'）"
             exit 1
           fi
+          LOWEST=$(printf '%s\n%s\n' "$ADGUARDHOME_MIN_VERSION" "$VER" | sort -V | head -n1)
+          if [ "$LOWEST" != "$ADGUARDHOME_MIN_VERSION" ]; then
+            echo "::error::luci-app-adguardhome 版本回退: $VER < 最低要求 $ADGUARDHOME_MIN_VERSION"
+            exit 1
+          fi
           mkdir -p package
           rm -rf package/luci-app-adguardhome
           cp -a /tmp/adguardhome-src/. package/luci-app-adguardhome/
@@ -366,7 +380,7 @@ jobs:
           echo "ADGUARDHOME_COMMIT=$(git -C /tmp/adguardhome-src rev-parse HEAD)" >> files/etc/g68-build
           echo "version=${VER}-r${REL}" >> "$GITHUB_OUTPUT"
           echo "commit=$(git -C /tmp/adguardhome-src rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
-          echo "✅ luci-app-adguardhome ${VER}-r${REL} @$(git -C /tmp/adguardhome-src rev-parse --short=12 HEAD)"
+          echo "== luci-app-adguardhome 版本守卫通过: ${VER}-r${REL}（最低 $ADGUARDHOME_MIN_VERSION）"
 
       - name: 按 variant 裁剪内置脚本/配置
         run: |
