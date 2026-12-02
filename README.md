@@ -58,6 +58,7 @@
 - **分区工具齐全**：`parted / fdisk / cfdisk / cgdisk / gdisk / sfdisk` + `luci-app-partexp`（界面化格式化 / 扩容 / 挂载）。
 - **软件源开箱可用**：官方源 + iStoreOS 源；`/etc/opkg.conf` 架构表内置、签名校验默认注释（避免 iStoreOS 源报错）。
 - **运维友好、配置可复现**：`firstboot-status` 一键自检；LAN 默认 `192.168.100.1`；TTYD 改 IP 不掉线。冻结基线 + CI 指纹校验收紧配置改动，每周定时重建，上游更新自动带入。
+- **内置应用跟随最新**：`luci-app-menusort` 与 `luci-app-adguardhome` 均在每次构建时拉取各自仓库最新版，不写死版本；实际版本记录在固件 `/etc/g68-build`，以 Release 页面为准。
 - **核心功能有自动守卫**：网络与复位键链路受基线与构建校验保护，跟随上游更新不会让这些能力退化（见[进阶文档](#十一进阶与可追溯文档)）。
 
 ---
