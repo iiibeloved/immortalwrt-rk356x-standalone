@@ -2,7 +2,7 @@
 # 校验: sha256sum -c docs/baseline.sha256
 1bf004a3a7d1bbd2cab0c4a98df2d981265b97f16b8425bbb153d07eeee5bcf4  .gitattributes
 22077a5fd4b1c081c2c4aef30d1ff6495476a56dea1883ff8f183e2dbc947999  defconfig/g68-plus-docker.config
-c822aa29a6edd8dbdb7c7d67bf35c2b01acdc1110b5b532182cbedb145ccf3e2  defconfig/g68-plus-istoreos.config
+82c8a6967a069ec026c595dc3b3df9d95b6fcaf4f5e5955ca868654e02e29277  defconfig/g68-plus-istoreos.config
 a07567eaf9087657dbbca3393a48412e53e41623daa5726b33dd4c16b6c22a7c  .github/workflows/build-g68-plus-docker.yml
 870bf1d28eb13999f4d6f3b6a3bdc984f445aeac34925f3a1e7cd56f30dc8e5d  .github/workflows/publish-release.yml
 f6d59494a9c88f5fe4e2175f00067eb5b5160a32b903b0a16f726a7b99903e98  scripts/gen_image_generic.sh
